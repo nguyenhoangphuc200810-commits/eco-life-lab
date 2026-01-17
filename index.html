@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECO-LIFE LAB | Simulation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .eco-gradient { background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%); }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <header class="eco-gradient text-white p-6 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-tight">ECO-LIFE LAB</h1>
+            <nav class="space-x-6 text-sm uppercase font-semibold">
+                <a href="#" class="hover:text-green-300">Phòng thí nghiệm</a>
+                <a href="#" class="hover:text-green-300">Dữ liệu</a>
+                <a href="#" class="hover:text-green-300">Học tập</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto py-10 px-4 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div class="glass-card p-6 rounded-2xl shadow-md border border-green-100">
+            <h2 class="text-xl font-bold mb-6 text-green-800">Cấu hình kịch bản: Rừng nguyên sinh</h2>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Khai thác gỗ (0% - 50%)</label>
+                <input type="range" id="logging" min="0" max="50" value="5" class="w-full h-2 bg-green-200 rounded-lg appearance-none cursor-pointer">
+                <span id="loggingVal" class="text-xs font-bold text-green-700">5% diện tích/năm</span>
+            </div>
+
+            <div class="mb-6">
+<label class="block text-sm font-medium text-gray-700 mb-2">Ngân sách tuần tra (Triệu VNĐ)</label>
+                <input type="range" id="budget" min="10" max="500" value="100" class="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer">
+                <span id="budgetVal" class="text-xs font-bold text-blue-700">100 triệu/tháng</span>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Du lịch sinh thái</label>
+                <select id="tourism" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                    <option value="none">Không phát triển</option>
+                    <option value="low">Bền vững (Hạn chế)</option>
+                    <option value="high">Đại trà (Mở cửa tự do)</option>
+                </select>
+            </div>
+
+            <button onclick="runSimulation()" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700 transition">
+                CHẠY MÔ PHỎNG AI
+            </button>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white p-6 rounded-2xl shadow-sm text-center">
+                    <p class="text-gray-500 text-sm">Nồng độ $CO_2$</p>
+                    <p id="co2Display" class="text-3xl font-bold text-red-600">415 ppm</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm text-center">
+                    <p class="text-gray-500 text-sm">Đa dạng sinh học</p>
+                    <p id="bioDisplay" class="text-3xl font-bold text-green-600">92%</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm h-80">
+                <canvas id="ecoChart"></canvas>
+            </div>
+
+            <div id="aiResponse" class="bg-green-50 border-l-4 border-green-500 p-6 rounded-r-2xl italic text-green-900">
+                "Hệ sinh thái đang ở trạng thái ổn định. Hãy thử điều chỉnh mức khai thác gỗ để xem sự thay đổi."
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Khởi tạo Biểu đồ
+        const ctx = document.getElementById('ecoChart').getContext('2d');
+        let ecoChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Năm 1', 'Năm 2', 'Năm 3', 'Năm 4', 'Năm 5'],
+                datasets: [
+                    { label: 'CO2 (ppm)', data: [415, 417, 419, 421, 423], borderColor: '#e11d48', fill: false },
+                    { label: 'Đa dạng sinh học (%)', data: [92, 91, 89, 88, 87], borderColor: '#16a34a', fill: false }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Cập nhật nhãn giá trị
+document.getElementById('logging').oninput = function() { document.getElementById('loggingVal').innerText = this.value + '% diện tích/năm'; }
+        document.getElementById('budget').oninput = function() { document.getElementById('budgetVal').innerText = this.value + ' triệu/tháng'; }
+
+        // Logic mô phỏng đơn giản
+        function runSimulation() {
+            const logging = parseInt(document.getElementById('logging').value);
+            const budget = parseInt(document.getElementById('budget').value);
+            const tourism = document.getElementById('tourism').value;
+
+            // Thuật toán giả lập
+            let co2 = 415 + (logging * 1.5) - (budget / 100);
+            let bio = 92 - (logging * 1.2) - (tourism === 'high' ? 10 : 0) + (budget / 50);
+            if(bio > 100) bio = 100;
+            if(bio < 10) bio = 10;
+
+            // Cập nhật giao diện
+            document.getElementById('co2Display').innerText = Math.round(co2) + " ppm";
+            document.getElementById('bioDisplay').innerText = Math.round(bio) + "%";
+
+            // Phản hồi từ AI Mentor
+            let message = "";
+            if (bio < 50) message = "CẢNH BÁO: Đa dạng sinh học đang suy giảm nghiêm trọng do khai thác quá mức!";
+            else if (co2 > 450) message = "Nồng độ carbon quá cao, rừng không còn đủ khả năng hấp thụ. Hãy tăng ngân sách bảo vệ.";
+            else message = "Chiến lược của bạn khá cân bằng. Hệ sinh thái đang phát triển bền vững.";
+            
+            document.getElementById('aiResponse').innerText = `AI Mentor: "${message}"`;
+
+            // Cập nhật biểu đồ (giả lập dữ liệu mới)
+            ecoChart.data.datasets[0].data = [415, co2 - 5, co2 - 2, co2 + 1, co2];
+            ecoChart.data.datasets[1].data = [92, bio + 5, bio + 2, bio - 1, bio];
+            ecoChart.update();
+        }
+    </script>
+</body>
+</html>
